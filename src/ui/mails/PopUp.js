@@ -118,7 +118,7 @@ const PopUp = (props) => {
 
         {renderCloseButton()}
 
-        {props.currentEmail.template_id ?
+        {props.currentEmail.template_id && !props.selectedEmailType ?
           TemplateContent(
             props.currentEmail.template_id,
             props.currentEmail.personalizations

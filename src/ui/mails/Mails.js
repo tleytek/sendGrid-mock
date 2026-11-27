@@ -84,7 +84,10 @@ class Mails extends React.Component {
       .then(data => (data.json()))
       .then(data => {
         data.forEach(m => {
-          if (m.personalizations[0].dynamic_template_data) {
+          if (m.content) {
+            m.displayContent = m.content;
+          }
+          else if (m.personalizations[0].dynamic_template_data) {
             m.displayContent = [
               {
                 type: 'template: ' + m.template_id,
@@ -201,9 +204,13 @@ class Mails extends React.Component {
                   accessor: mail => mail,
                   Cell: cellData => (
                     <div>
-                      {cellData.value.template_id
+                      {cellData.value.template_id && !cellData.value.content
                         ? <a onClick={() => setCurrentEmail(cellData.value)}><b>Show template</b></a>
                         : <span>
+                          {cellData.value.template_id
+                            ? <span><a onClick={() => setCurrentEmail(cellData.value)}><b>Show template</b></a>&nbsp;|&nbsp;</span>
+                            : null
+                          }
                           <a onClick={() => setCurrentEmail(cellData.value, 'text/plain')}><b>Show plain text email</b></a>&nbsp;|&nbsp;
                           <a onClick={() => setCurrentEmail(cellData.value, 'text/html')}><b>Show html email</b></a>&nbsp;<br />
                         </span>

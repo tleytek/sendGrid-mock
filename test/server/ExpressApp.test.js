@@ -88,6 +88,38 @@ describe('App', () => {
       expect(response.statusCode).toBe(202);
     });
 
+    test('stores a templated mail with its rendered template', async () => {
+
+      const mailHandler = new MailHandler();
+      const templateHandler = {
+        getTemplate: jest.fn(() => Promise.resolve({
+          status: 200,
+          source: 'upstream',
+          body: {versions: [{active: 1, subject: 'Hi {{name}}', html_content: '<a href="{{{link}}}">Open</a>'}]},
+        })),
+      };
+
+      const sut = setupExpressApp(mailHandler, { enabled: false }, 'sonic', rateLimitConfiguration, templateHandler);
+
+      const response = await request(sut)
+        .post('/v3/mail/send')
+        .send({
+          from: {email: 'from@example.com'},
+          template_id: 'd-123',
+          personalizations: [{
+            to: [{email: 'to@example.com'}],
+            dynamic_template_data: {name: 'Maya', link: 'https://example.com/a?b=1&c=2'},
+          }],
+        })
+        .set('Authorization', 'Bearer sonic');
+
+      const [stored] = mailHandler.getMails();
+
+      expect(response.statusCode).toBe(202);
+      expect(stored.subject).toBe('Hi Maya');
+      expect(stored.content).toStrictEqual([{type: 'text/html', value: '<a href="https://example.com/a?b=1&c=2">Open</a>'}]);
+    });
+
     test('responds with x-message-id header', async () => {
 
       const mailHandlerStub = sinon.createStubInstance(MailHandler);

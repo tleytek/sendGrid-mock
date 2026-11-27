@@ -1,6 +1,7 @@
 const bodyParser = require('body-parser');
 const crypto = require('crypto');
 const {Validator, ValidationError} = require('express-json-validator-middleware');
+const TemplateRenderer = require('./handler/TemplateRenderer');
 
 const jsonSchema = {
   v3MailSend: {
@@ -98,6 +99,7 @@ const jsonSchema = {
 const RequestHandler = (app, apiAuthenticationKey, mailHandler, templateHandler) => {
 
   const { validate } = new Validator();
+  const templateRenderer = new TemplateRenderer(templateHandler);
 
   // Using application/json parser for parsing the request body with a slightly 
   // increased limit for the request body size thus allowing larger mails.
@@ -106,14 +108,15 @@ const RequestHandler = (app, apiAuthenticationKey, mailHandler, templateHandler)
   app.post(
     '/v3/mail/send',
     validate({ body: jsonSchema.v3MailSend }), 
-    (req, res) => {
+    async (req, res) => {
 
       const reqApiKey = req.headers.authorization;
         
       if (reqApiKey === `Bearer ${apiAuthenticationKey}`) {
         const messageId = crypto.randomUUID();
+        const mail = await templateRenderer.render(req.body);
           
-        mailHandler.addMail(req.body, messageId);
+        mailHandler.addMail(mail, messageId);
       
         res.status(202).header({
           'X-Message-ID': messageId,

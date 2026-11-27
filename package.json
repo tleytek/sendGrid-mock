@@ -34,6 +34,7 @@
     "express-basic-auth": "^1.2.0",
     "express-json-validator-middleware": "^3.0.1",
     "express-rate-limit": "^6.7.0",
+    "handlebars": "^4.7.10",
     "log4js": "^6.4.0",
     "react": "^16.7.0",
     "react-dom": "^16.7.0",
